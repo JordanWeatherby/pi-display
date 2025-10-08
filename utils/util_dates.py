@@ -1,6 +1,7 @@
 from datetime import datetime
 import calendar
 import logging
+import pytz
 
 from config import (
     FONT_SM_SIZE,
@@ -34,7 +35,8 @@ def get_time_from_ms(ms):
 
 
 def get_date_from_ms(ms):
-    return datetime.utcfromtimestamp(ms)
+    utc_dt = datetime.fromtimestamp(ms, tz=pytz.utc)
+    return utc_dt
 
 
 def get_day_of_week(date):

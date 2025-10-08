@@ -1,16 +1,15 @@
 import logging
-from config import FONT_SM, TUBE_LINES
 
 from utils.util_fetch import fetch
 
 
-def fetch_tube_status():
-    formattedLines = ",".join(TUBE_LINES)
-    return fetch("https://api.tfl.gov.uk/Line/" + formattedLines + "/Status")
+def fetch_tube_status(config):
+    formattedLines = ",".join(config["tube_lines"])
+    return fetch(f"https://api.tfl.gov.uk/Line/{formattedLines}/Status")
 
 
-def get_tube_status():
-    results = fetch_tube_status()
+def get_tube_status(config):
+    results = fetch_tube_status(config)
     if results is None:
         logging.warning("Tube data was not retrieved.")
         return None
@@ -27,21 +26,22 @@ def get_tube_status():
     return data
 
 
-def draw_tube_status(draw):
-    tube_data = get_tube_status()
-
+def draw_tube_status(draw, tube_data, config):
     start_x = 5
     start_y = 180
     line_height = 17
     if tube_data is not None:
         for idx, line in enumerate(tube_data):
             draw.text(
-                (start_x, start_y + (idx * line_height)), line[0], font=FONT_SM, fill=0
+                (start_x, start_y + (idx * line_height)),
+                line[0],
+                font=config["font_sm"],
+                fill=0,
             )
             draw.text(
                 (start_x + 70, start_y + (idx * line_height)),
                 line[1],
-                font=FONT_SM,
+                font=config["font_sm"],
                 fill=0,
             )
     else:

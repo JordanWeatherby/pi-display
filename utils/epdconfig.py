@@ -101,21 +101,23 @@ class JetsonNano:
 
     def __init__(self):
         import ctypes
+
         find_dirs = [
             os.path.dirname(os.path.realpath(__file__)),
-            '/usr/local/lib',
-            '/usr/lib',
+            "/usr/local/lib",
+            "/usr/lib",
         ]
         self.SPI = None
         for find_dir in find_dirs:
-            so_filename = os.path.join(find_dir, 'sysfs_software_spi.so')
+            so_filename = os.path.join(find_dir, "sysfs_software_spi.so")
             if os.path.exists(so_filename):
                 self.SPI = ctypes.cdll.LoadLibrary(so_filename)
                 break
         if self.SPI is None:
-            raise RuntimeError('Cannot find sysfs_software_spi.so')
+            raise RuntimeError("Cannot find sysfs_software_spi.so")
 
         import Jetson.GPIO
+
         self.GPIO = Jetson.GPIO
 
     def digital_write(self, pin, value):
@@ -151,13 +153,20 @@ class JetsonNano:
         self.GPIO.cleanup()
 
 
-if os.path.exists('/sys/bus/platform/drivers/gpiomem-bcm2835'):
-    implementation = RaspberryPi()
-else:
-    implementation = JetsonNano()
+def get_implementation():
+    if os.environ.get("PYTEST_RUNNING") == "true":
+        return None
+    if os.path.exists("/sys/bus/platform/drivers/gpiomem-bcm2835"):
+        return RaspberryPi()
+    else:
+        return JetsonNano()
 
-for func in [x for x in dir(implementation) if not x.startswith('_')]:
-    setattr(sys.modules[__name__], func, getattr(implementation, func))
+
+implementation = get_implementation()
+
+if implementation:
+    for func in [x for x in dir(implementation) if not x.startswith("_")]:
+        setattr(sys.modules[__name__], func, getattr(implementation, func))
 
 
-### END OF FILE ###
+# END OF FILE

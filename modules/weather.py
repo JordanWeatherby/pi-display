@@ -1,14 +1,6 @@
 import logging
 from PIL import Image
 
-from config import (
-    FONT_LG,
-    FONT_MD,
-    ICON_SIZE_SM,
-    PADDING,
-    PADDING_SM,
-    weather,
-)
 from utils.util_dates import get_time_from_ms
 from utils.util_fetch import fetch
 from utils.util_formatting import get_small_icon
@@ -16,8 +8,8 @@ from utils.util_os import get_absolute_path, path_exists
 from utils.weather_data import WeatherData
 
 
-def get_weather_data():
-    results = fetch_weather_data()
+def get_weather_data(config):
+    results = fetch_weather_data(config)
     if results is None:
         return None
 
@@ -45,25 +37,17 @@ def get_weather_data():
         return weather
 
 
-def fetch_weather_data():
-    api_key = weather.get("api_key")
-    lat = weather.get("lat")
-    lon = weather.get("lon")
+def fetch_weather_data(config):
+    api_key = config["api_key"]
+    lat = config["lat"]
+    lon = config["lon"]
     if api_key is not None and lat is not None and lon is not None:
         return fetch(
-            "https://api.openweathermap.org/data/2.5/weather?lat="
-            + lat
-            + "&lon="
-            + lon
-            + "&units=metric"
-            + "&appid="
-            + api_key
+            f"https://api.openweathermap.org/data/2.5/weather?lat={lat}&lon={lon}&units=metric&appid={api_key}"
         )
     else:
         logging.error(
-            "Open Weather Map API key ("
-            + weather.get("env_var")
-            + ") or lat/long is not defined in environment variables."
+            f"Open Weather Map API key ({config['env_var']}) or lat/long is not defined in environment variables."
         )
         return None
 
@@ -111,8 +95,7 @@ def get_weather_icon(weather_id):
         # 771	Squall	squalls	 50d
 
 
-def draw_weather(Himage, draw):
-    weather_data = get_weather_data()
+def draw_weather(Himage, draw, weather_data, config):
     if weather_data is not None:
         x = 20
         y = 80
@@ -129,12 +112,15 @@ def draw_weather(Himage, draw):
             )
         logging.info("current temp: " + weather_data.current_temp)
         draw.text(
-            (x + 60, y - 5), weather_data.current_temp, font=FONT_LG, fill=0
+            (x + 60, y - 5), weather_data.current_temp, font=config["font_lg"], fill=0
         )  # Current temperature
 
         logging.info("current humidity: " + weather_data.current_humidity)
         draw.text(
-            (x + 65, y + 25), weather_data.current_humidity, font=FONT_MD, fill=0
+            (x + 65, y + 25),
+            weather_data.current_humidity,
+            font=config["font_md"],
+            fill=0,
         )  # Humidity
 
         x = 180
@@ -143,20 +129,23 @@ def draw_weather(Himage, draw):
             get_small_icon(get_absolute_path(weather_data.get_sunrise_icon())), (x, y)
         )  # Sunrise icon
         draw.text(
-            (x + ICON_SIZE_SM + PADDING_SM, y + PADDING),
+            (x + config["icon_size_sm"] + config["padding_sm"], y + config["padding"]),
             weather_data.sunrise,
-            font=FONT_MD,
+            font=config["font_md"],
             fill=0,
         )  # Sunrise time
 
         Himage.paste(
             get_small_icon(get_absolute_path(weather_data.get_sunset_icon())),
-            (x, y + ICON_SIZE_SM),
+            (x, y + config["icon_size_sm"]),
         )  # Sunset icon
         draw.text(
-            (x + ICON_SIZE_SM + PADDING_SM, y + ICON_SIZE_SM + PADDING),
+            (
+                x + config["icon_size_sm"] + config["padding_sm"],
+                y + config["icon_size_sm"] + config["padding"],
+            ),
             weather_data.sunset,
-            font=FONT_MD,
+            font=config["font_md"],
             fill=0,
         )  # Sunset time
     else:
