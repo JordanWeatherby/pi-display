@@ -68,6 +68,9 @@ def fetch(url, cache_timeout=300):
         result = json.loads(r.text)
         _save_to_cache(url, result)
         return result
+    except requests.exceptions.HTTPError as err:
+        logging.exception("HTTP error: " + str(err))
+        raise
     except requests.exceptions.RequestException:
         logging.exception("Could not fetch: " + url)
         if cached_result:
