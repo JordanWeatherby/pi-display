@@ -63,6 +63,7 @@ def fetch(url, cache_timeout=300):
 
     try:
         r = requests.get(url)
+        r.raise_for_status()
         r.encoding = "utf-8"
         result = json.loads(r.text)
         _save_to_cache(url, result)
