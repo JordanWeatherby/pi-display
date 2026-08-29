@@ -13,6 +13,7 @@ from config import (
     PADDING_SM,
 )
 from modules.co2 import draw_co2, read_file as read_co2_file
+from modules.temp import draw_temp, read_file as read_temp_file
 from modules.last_fm import draw_lastfm_info, get_lastfm_data
 from modules.tube import draw_tube_status, get_tube_status
 from utils.util_dates import (
@@ -54,6 +55,9 @@ class Display:
         }
         co2_data = read_co2_file(co2_config)
         draw_co2(self.draw, co2_data, co2_config)
+
+        temp_data = read_temp_file()
+        draw_temp(self.draw, temp_data, FONT_SM)
 
         lastfm_config = {**last_fm, "display_h": DISPLAY_H, "font_sm": FONT_SM}
         lastfm_data = {
