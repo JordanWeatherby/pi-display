@@ -3,7 +3,7 @@ from config import (
     DISPLAY_H,
     DISPLAY_W,
     weather,
-    last_fm,
+    # last_fm,  # Last.fm disabled: API access has been shut down
     TUBE_LINES,
     FONT_SM,
     FONT_MD,
@@ -14,7 +14,8 @@ from config import (
 )
 from modules.co2 import draw_co2, read_file as read_co2_file
 from modules.temp import draw_temp, read_file as read_temp_file
-from modules.last_fm import draw_lastfm_info, get_lastfm_data
+# Last.fm disabled: API access has been shut down
+# from modules.last_fm import draw_lastfm_info, get_lastfm_data
 from modules.tube import draw_tube_status, get_tube_status
 from utils.util_dates import (
     draw_last_updated,
@@ -59,12 +60,13 @@ class Display:
         temp_data = read_temp_file()
         draw_temp(self.draw, temp_data, FONT_SM)
 
-        lastfm_config = {**last_fm, "display_h": DISPLAY_H, "font_sm": FONT_SM}
-        lastfm_data = {
-            "track": get_lastfm_data(lastfm_config, "track"),
-            "artist": get_lastfm_data(lastfm_config, "artist"),
-        }
-        draw_lastfm_info(self.image, self.draw, lastfm_data, lastfm_config)
+        # Last.fm disabled: API access has been shut down
+        # lastfm_config = {**last_fm, "display_h": DISPLAY_H, "font_sm": FONT_SM}
+        # lastfm_data = {
+        #     "track": get_lastfm_data(lastfm_config, "track"),
+        #     "artist": get_lastfm_data(lastfm_config, "artist"),
+        # }
+        # draw_lastfm_info(self.image, self.draw, lastfm_data, lastfm_config)
 
         draw_progress_bar(self.draw)
         draw_last_updated(self.draw, DISPLAY_W)
